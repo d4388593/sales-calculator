@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор цены продажи</title>
+    <style>
+        :root {
+            --bg-body: #f0f4f9;
+            --bg-card: #ffffff;
+            --bg-settings: #f6f9ff;
+            --border-color: #dce3ef;
+            --text-primary: #0a1929;
+            --text-secondary: #1a2d4a;
+            --text-muted: #5a6f8a;
+            --accent: #2a7de1;
+            --accent-light: #e8f0fe;
+            --accent-hover: #1a6ac9;
+            --shadow: 0 20px 60px -12px rgba(0,0,0,0.08);
+            --radius: 24px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        [data-theme="dark"] {
+            --bg-body: #0f1724;
+            --bg-card: #1a2335;
+            --bg-settings: #253047;
+            --border-color: #33415e;
+            --text-primary: #e8edf5;
+            --text-secondary: #c8d4e8;
+            --text-muted: #889bb8;
+            --accent: #4a8df5;
+            --accent-light: #1e2d4a;
+            --accent-hover: #6aa5ff;
+            --shadow: 0 20px 60px -12px rgba(0,0,0,0.6);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font);
+            background: var(--bg-body);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background var(--transition), color var(--transition);
+            color: var(--text-primary);
+        }
+        .container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: var(--shadow);
+            transition: background var(--transition), box-shadow var(--transition);
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.5px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .theme-toggle, .reset-btn {
+            background: var(--bg-settings);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: background var(--transition), border-color var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .theme-toggle:hover, .reset-btn:hover {
+            background: var(--border-color);
+        }
+        .sub {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+            border-left: 4px solid var(--accent);
+            padding-left: 14px;
+            background: var(--bg-settings);
+            border-radius: 0 8px 8px 0;
+            padding: 8px 14px;
+            transition: background var(--transition), color var(--transition);
+        }
+        .top-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 28px;
+            background: var(--bg-settings);
+            border-radius: 20px;
+            padding: 18px 20px;
+            border: 1px solid var(--border-color);
+            transition: background var(--transition), border-color var(--transition);
+        }
+        .top-settings .field {
+            flex: 1 1 130px;
+            min-width: 110px;
+        }
+        .top-settings label {
+            display: block;
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            transition: color var(--transition);
+        }
+        .top-settings select,
+        .top-settings input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-card);
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+            outline: none;
+            color: var(--text-primary);
+            font-family: var(--font);
+        }
+        .top-settings select:focus,
+        .top-settings input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(42,125,225,0.12);
+        }
+        .top-settings .commission-group,
+        .top-settings .equip-group,
+        .top-settings .soft-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .top-settings .commission-group input,
+        .top-settings .equip-group input,
+        .top-settings .soft-group input {
+            width: 80px;
+            flex-shrink: 0;
+        }
+        .top-settings .commission-group span,
+        .top-settings .equip-group span,
+        .top-settings .soft-group span {
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .top-settings .equip-group input[type="checkbox"],
+        .top-settings .soft-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 4px;
+            accent-color: var(--accent);
+        }
+        .top-settings .currency-group {
+            min-width: 70px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            gap: 6px;
+        }
+        .step-dot {
+            flex: 1;
+            height: 5px;
+            border-radius: 8px;
+            background: var(--border-color);
+            transition: background 0.5s, box-shadow 0.3s;
+        }
+        .step-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(42,125,225,0.15);
+        }
+        .step-dot.done {
+            background: var(--accent);
+        }
+
+        .step-content {
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .step-title .step-num {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            transition: color var(--transition);
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 15px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-card);
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+            outline: none;
+            color: var(--text-primary);
+            font-family: var(--font);
+        }
+        .input-wrap input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(42,125,225,0.08);
+        }
+        .input-wrap .suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .toggle-group {
+            display: inline-flex;
+            background: var(--bg-settings);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 3px;
+            gap: 2px;
+            overflow: hidden;
+        }
+        .toggle-group .toggle-btn {
+            padding: 8px 18px;
+            border: none;
+            background: transparent;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+            font-family: var(--font);
+            white-space: nowrap;
+        }
+        .toggle-group .toggle-btn.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+        }
+        .toggle-group .toggle-btn:not(.active):hover {
+            color: var(--text-secondary);
+        }
+        .toggle-group .toggle-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+            letter-spacing: 0.2px;
+            text-align: center;
+            min-width: 100px;
+            user-select: none;
+            font-family: var(--font);
+        }
+        .btn:active { transform: scale(0.95) !important; }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(42,125,225,0.25);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 6px 20px rgba(42,125,225,0.35);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: var(--bg-settings);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background: var(--border-color);
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #10b981;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+        }
+        .btn-success:hover {
+            background: #059669;
+            box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            transform: none !important;
+        }
+
+        .result-box {
+            margin-top: 24px;
+            padding: 18px 22px;
+            background: var(--bg-settings);
+            border-radius: 16px;
+            border-left: 5px solid var(--accent);
+            transition: background var(--transition), border-color var(--transition);
+        }
+        .result-box .commission-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 15px;
+            transition: border-color var(--transition);
+        }
+        .result-box .commission-line:last-child {
+            border-bottom: none;
+        }
+        .result-box .commission-total {
+            font-weight: 700;
+            font-size: 1.05em;
+            color: var(--text-primary);
+        }
+        .result-box .highlight {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .note {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 14px;
+        }
+        .hidden { display: none !important; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+            backdrop-filter: blur(3px);
+        }
+        .modal-overlay.hidden { display: none; }
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: 20px;
+            max-width: 640px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+            transition: background var(--transition), color var(--transition);
+            color: var(--text-primary);
+        }
+        .modal-box h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .modal-box .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 13px;
+        }
+        .modal-box .receipt-item .label {
+            color: var(--text-muted);
+        }
+        .modal-box .receipt-item .value {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .modal-box .receipt-total {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-top: 2px solid var(--accent);
+            padding-top: 10px;
+            margin-top: 6px;
+        }
+        .modal-box .receipt-total .big {
+            color: var(--accent);
+        }
+        .modal-box .receipt-section {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-settings);
+            border-radius: 12px;
+        }
+        .modal-box .receipt-section h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+        .modal-box .btn-print,
+        .modal-box .btn-close {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, transform 0.1s;
+            font-size: 15px;
+            font-family: var(--font);
+        }
+        .modal-box .btn-print:active,
+        .modal-box .btn-close:active { transform: scale(0.96); }
+        .modal-box .btn-print {
+            background: var(--accent);
+            color: #fff;
+        }
+        .modal-box .btn-print:hover {
+            background: var(--accent-hover);
+        }
+        .modal-box .btn-close {
+            background: var(--bg-settings);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .modal-box .btn-close:hover {
+            background: var(--border-color);
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 24px 16px; }
+            .buttons { flex-direction: column; }
+            .top-settings .field { flex: 1 1 100%; }
+            .modal-box { padding: 20px; }
+            .header { flex-direction: column; align-items: stretch; }
+            .header-actions { justify-content: space-between; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .modal-overlay, .modal-overlay * { visibility: visible; }
+            .modal-overlay { position: absolute; left: 0; top: 0; background: white; }
+            .modal-box { box-shadow: none; border: 1px solid #ccc; }
+            .modal-box .btn-print, .modal-box .btn-close { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="appContainer">
+    <div class="header">
+        <h1>📊 Калькулятор цены</h1>
+        <div class="header-actions">
+            <button class="reset-btn" id="resetBtn" title="Сбросить все поля">🔄 Сброс</button>
+            <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+        </div>
+    </div>
+    <div class="sub">Шаги меняются под выбранный бизнес</div>
+
+    <div class="top-settings" id="topSettings">
+        <div class="field">
+            <label for="serviceType">Направление</label>
+            <select id="serviceType">
+                <option value="3d_print">3D-печать</option>
+                <option value="laser">Лазерная резка</option>
+                <option value="milling">Фрезеровка</option>
+                <option value="casting">Литьё</option>
+                <option value="silk">Шелкография</option>
+                <option value="consulting">Консалтинг</option>
+                <option value="design">Дизайн</option>
+                <option value="handmade">Handmade</option>
+                <option value="goods">Продажа товаров</option>
+                <option value="premium">Премиум-услуга</option>
+                <option value="advertising">Реклама (сайт)</option>
+                <option value="3dmodel">3D-моделирование</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="marketplace">Площадка</label>
+            <select id="marketplace">
+                <option value="0">Без комиссии</option>
+                <option value="5">Авито (5%)</option>
+                <option value="15">ВБ (15%)</option>
+                <option value="8">AliExpress (8%)</option>
+                <option value="12">Озон (12%)</option>
+                <option value="12">Яндекс Маркет (12%)</option>
+                <option value="0">Юла (0%)</option>
+                <option value="custom">Своя комиссия</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="commissionPercent">Комиссия, %</label>
+            <div class="commission-group">
+                <input type="number" id="commissionPercent" step="0.1" min="0" value="0">
+                <span>%</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="commissionMode">Режим учёта</label>
+            <select id="commissionMode">
+                <option value="include">Включить в цену</option>
+                <option value="add">Добавить сверху</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="currency">Валюта</label>
+            <select id="currency" class="currency-group">
+                <option value="₽">₽</option>
+                <option value="$">$</option>
+                <option value="€">€</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Оборудование и ПО</label>
+            <div class="equip-group">
+                <input type="checkbox" id="equipToggle">
+                <input type="number" id="equipCost" step="1" min="0" value="0" placeholder="Сумма">
+                <span id="equipCurrency">₽</span>
+            </div>
+        </div>
+        <div class="field">
+            <label>Софт и лицензии</label>
+            <div class="soft-group">
+                <input type="checkbox" id="softToggle">
+                <input type="number" id="softCost" step="1" min="0" value="0" placeholder="Сумма">
+                <span id="softCurrency">₽</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="step-indicator" id="stepIndicator"></div>
+    <div id="stepsContainer"></div>
+
+    <div class="buttons">
+        <button class="btn btn-secondary" id="prevBtn" disabled>Назад</button>
+        <button class="btn btn-primary" id="nextBtn">Далее</button>
+        <button class="btn btn-success hidden" id="saveReceiptBtn">💾 Сохранить чек</button>
+    </div>
+    <div class="note">Все поля можно менять — итог пересчитывается автоматически.</div>
+</div>
+
+<div class="modal-overlay hidden" id="receiptModal">
+    <div class="modal-box" id="receiptContent">
+        <h2>🧾 Чек</h2>
+        <div id="receiptBody"></div>
+        <button class="btn-print" onclick="window.print()">🖨️ Печать</button>
+        <button class="btn-close" id="closeReceiptBtn">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ===== ПОЛНЫЕ КОНФИГУРАЦИИ ВСЕХ НАПРАВЛЕНИЙ =====
+        const serviceConfigs = {
+            // 1. 3D-печать
+            '3d_print': {
+                label: '3D-печать',
+                steps: [
+                    { title: 'Расходники (материалы)', fields: [
+                        { id: 'matPrice', label: 'Цена материала за кг', step: 0.01, min: 0, value: 1200, suffix: '₽/кг' },
+                        { id: 'weight', label: 'Вес изделия (кг)', step: 0.001, min: 0, value: 0.45, suffix: 'кг' }
+                    ], hint: 'Стоимость материала = цена за кг × вес' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'laborTime', label: 'Время (часы)', step: 0.1, min: 0, value: 2.5, suffix: 'ч', mode: 'hourly' },
+                        { id: 'laborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 500, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'laborPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 100, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'laborPieceQty', label: 'Количество штук', step: 1, min: 1, value: 10, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Электроэнергия', fields: [
+                        { id: 'power', label: 'Потребляемая мощность (кВт)', step: 0.01, min: 0, value: 0.3, suffix: 'кВт' },
+                        { id: 'elecHours', label: 'Время работы (часы)', step: 0.1, min: 0, value: 2.5, suffix: 'ч' },
+                        { id: 'tariff', label: 'Тариф за кВт·ч', step: 0.01, min: 0, value: 6.5, suffix: '₽/кВт·ч' }
+                    ], hint: 'Стоимость электроэнергии = мощность × время × тариф' },
+                    { title: 'Дополнительные затраты', fields: [
+                        { id: 'postProc', label: 'Постобработка', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'packaging', label: 'Упаковка и логистика', step: 1, min: 0, value: 150, suffix: '₽' },
+                        { id: 'other', label: 'Прочие расходы', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.laborTime)||0) * (parseFloat(f.laborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.laborPiecePrice)||0) * (parseFloat(f.laborPieceQty)||0);
+                    }
+                    return (parseFloat(f.matPrice)||0)*(parseFloat(f.weight)||0) +
+                           labor +
+                           (parseFloat(f.power)||0)*(parseFloat(f.elecHours)||0)*(parseFloat(f.tariff)||0) +
+                           (parseFloat(f.postProc)||0)+(parseFloat(f.packaging)||0)+(parseFloat(f.other)||0);
+                }
+            },
+            // 2. Лазерная резка
+            'laser': {
+                label: 'Лазерная резка',
+                steps: [
+                    { title: 'Материал', fields: [
+                        { id: 'laserMatPrice', label: 'Цена материала за м²', step: 0.01, min: 0, value: 800, suffix: '₽/м²' },
+                        { id: 'laserArea', label: 'Площадь детали (м²)', step: 0.001, min: 0, value: 0.2, suffix: 'м²' }
+                    ], hint: 'Стоимость материала = цена за м² × площадь' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'laserLaborTime', label: 'Время (часы)', step: 0.1, min: 0, value: 1.5, suffix: 'ч', mode: 'hourly' },
+                        { id: 'laserLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 600, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'laserPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 150, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'laserPieceQty', label: 'Количество штук', step: 1, min: 1, value: 8, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Электроэнергия и амортизация', fields: [
+                        { id: 'laserPower', label: 'Мощность лазера (кВт)', step: 0.01, min: 0, value: 1.2, suffix: 'кВт' },
+                        { id: 'laserElecHours', label: 'Время работы (часы)', step: 0.1, min: 0, value: 1.5, suffix: 'ч' },
+                        { id: 'laserTariff', label: 'Тариф (₽/кВт·ч)', step: 0.01, min: 0, value: 6.5, suffix: '₽/кВт·ч' },
+                        { id: 'laserDepr', label: 'Амортизация (₽ за час)', step: 1, min: 0, value: 200, suffix: '₽/ч' }
+                    ], hint: 'Электроэнергия = мощность × время × тариф, амортизация = время × ставка' },
+                    { title: 'Дополнительные затраты', fields: [
+                        { id: 'laserPost', label: 'Постобработка', step: 1, min: 0, value: 300, suffix: '₽' },
+                        { id: 'laserPack', label: 'Упаковка и логистика', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'laserOther', label: 'Прочие', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.laserLaborTime)||0) * (parseFloat(f.laserLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.laserPiecePrice)||0) * (parseFloat(f.laserPieceQty)||0);
+                    }
+                    return (parseFloat(f.laserMatPrice)||0)*(parseFloat(f.laserArea)||0) +
+                           labor +
+                           (parseFloat(f.laserPower)||0)*(parseFloat(f.laserElecHours)||0)*(parseFloat(f.laserTariff)||0) +
+                           (parseFloat(f.laserDepr)||0)*(parseFloat(f.laserElecHours)||0) +
+                           (parseFloat(f.laserPost)||0)+(parseFloat(f.laserPack)||0)+(parseFloat(f.laserOther)||0);
+                }
+            },
+            // 3. Фрезеровка
+            'milling': {
+                label: 'Фрезеровка',
+                steps: [
+                    { title: 'Материал заготовки', fields: [
+                        { id: 'millMatPrice', label: 'Цена за кг', step: 0.01, min: 0, value: 500, suffix: '₽/кг' },
+                        { id: 'millWeight', label: 'Вес заготовки (кг)', step: 0.001, min: 0, value: 2.0, suffix: 'кг' }
+                    ], hint: 'Стоимость материала = цена × вес' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'millLaborTime', label: 'Время (часы)', step: 0.1, min: 0, value: 3, suffix: 'ч', mode: 'hourly' },
+                        { id: 'millLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 700, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'millPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 200, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'millPieceQty', label: 'Количество штук', step: 1, min: 1, value: 6, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Электроэнергия и амортизация', fields: [
+                        { id: 'millPower', label: 'Мощность станка (кВт)', step: 0.01, min: 0, value: 5, suffix: 'кВт' },
+                        { id: 'millElecHours', label: 'Время работы (часы)', step: 0.1, min: 0, value: 3, suffix: 'ч' },
+                        { id: 'millTariff', label: 'Тариф (₽/кВт·ч)', step: 0.01, min: 0, value: 6.5, suffix: '₽/кВт·ч' },
+                        { id: 'millDepr', label: 'Амортизация (₽/час)', step: 1, min: 0, value: 300, suffix: '₽/ч' }
+                    ], hint: 'Электроэнергия = мощность × время × тариф, амортизация = время × ставка' },
+                    { title: 'Дополнительно', fields: [
+                        { id: 'millPost', label: 'Финишная обработка', step: 1, min: 0, value: 400, suffix: '₽' },
+                        { id: 'millPack', label: 'Упаковка', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'millOther', label: 'Прочие', step: 1, min: 0, value: 150, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.millLaborTime)||0) * (parseFloat(f.millLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.millPiecePrice)||0) * (parseFloat(f.millPieceQty)||0);
+                    }
+                    return (parseFloat(f.millMatPrice)||0)*(parseFloat(f.millWeight)||0) +
+                           labor +
+                           (parseFloat(f.millPower)||0)*(parseFloat(f.millElecHours)||0)*(parseFloat(f.millTariff)||0) +
+                           (parseFloat(f.millDepr)||0)*(parseFloat(f.millElecHours)||0) +
+                           (parseFloat(f.millPost)||0)+(parseFloat(f.millPack)||0)+(parseFloat(f.millOther)||0);
+                }
+            },
+            // 4. Литьё
+            'casting': {
+                label: 'Литьё',
+                steps: [
+                    { title: 'Материал и форма', fields: [
+                        { id: 'castMatPrice', label: 'Цена материала за кг', step: 0.01, min: 0, value: 300, suffix: '₽/кг' },
+                        { id: 'castWeight', label: 'Вес детали (кг)', step: 0.001, min: 0, value: 1.2, suffix: 'кг' },
+                        { id: 'castMold', label: 'Стоимость формы', step: 1, min: 0, value: 5000, suffix: '₽' }
+                    ], hint: 'Материал = цена × вес, форма — единоразово' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'castLaborTime', label: 'Время (часы)', step: 0.1, min: 0, value: 2, suffix: 'ч', mode: 'hourly' },
+                        { id: 'castLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 600, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'castPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 180, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'castPieceQty', label: 'Количество штук', step: 1, min: 1, value: 5, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Электроэнергия', fields: [
+                        { id: 'castPower', label: 'Мощность печи (кВт)', step: 0.01, min: 0, value: 10, suffix: 'кВт' },
+                        { id: 'castElecHours', label: 'Время работы (часы)', step: 0.1, min: 0, value: 2, suffix: 'ч' },
+                        { id: 'castTariff', label: 'Тариф (₽/кВт·ч)', step: 0.01, min: 0, value: 6.5, suffix: '₽/кВт·ч' }
+                    ], hint: 'Электроэнергия = мощность × время × тариф' },
+                    { title: 'Дополнительно', fields: [
+                        { id: 'castPost', label: 'Постобработка', step: 1, min: 0, value: 300, suffix: '₽' },
+                        { id: 'castPack', label: 'Упаковка', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'castOther', label: 'Прочие', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.castLaborTime)||0) * (parseFloat(f.castLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.castPiecePrice)||0) * (parseFloat(f.castPieceQty)||0);
+                    }
+                    return (parseFloat(f.castMatPrice)||0)*(parseFloat(f.castWeight)||0) +
+                           (parseFloat(f.castMold)||0) +
+                           labor +
+                           (parseFloat(f.castPower)||0)*(parseFloat(f.castElecHours)||0)*(parseFloat(f.castTariff)||0) +
+                           (parseFloat(f.castPost)||0)+(parseFloat(f.castPack)||0)+(parseFloat(f.castOther)||0);
+                }
+            },
+            // 5. Шелкография
+            'silk': {
+                label: 'Шелкография',
+                steps: [
+                    { title: 'Материалы', fields: [
+                        { id: 'silkInk', label: 'Краска (за комплект)', step: 1, min: 0, value: 1500, suffix: '₽' },
+                        { id: 'silkMesh', label: 'Сетка', step: 1, min: 0, value: 500, suffix: '₽' }
+                    ], hint: 'Стоимость материалов = краска + сетка' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'silkLaborTime', label: 'Время (часы)', step: 0.5, min: 0, value: 2, suffix: 'ч', mode: 'hourly' },
+                        { id: 'silkLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 800, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'silkPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 250, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'silkPieceQty', label: 'Количество штук', step: 1, min: 1, value: 4, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Дополнительно', fields: [
+                        { id: 'silkPost', label: 'Сушка и финиш', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'silkPack', label: 'Упаковка', step: 1, min: 0, value: 150, suffix: '₽' },
+                        { id: 'silkOther', label: 'Прочие', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.silkLaborTime)||0) * (parseFloat(f.silkLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.silkPiecePrice)||0) * (parseFloat(f.silkPieceQty)||0);
+                    }
+                    return (parseFloat(f.silkInk)||0)+(parseFloat(f.silkMesh)||0) +
+                           labor +
+                           (parseFloat(f.silkPost)||0)+(parseFloat(f.silkPack)||0)+(parseFloat(f.silkOther)||0);
+                }
+            },
+            // 6. Консалтинг
+            'consulting': {
+                label: 'Консалтинг',
+                steps: [
+                    { title: 'Рабочее время', fields: [
+                        { id: 'hours', label: 'Количество часов', step: 0.5, min: 0, value: 10, suffix: 'ч' },
+                        { id: 'hourlyRateCons', label: 'Ставка (₽/час)', step: 1, min: 0, value: 2000, suffix: '₽/ч' }
+                    ], hint: 'Стоимость труда = часы × ставка' },
+                    { title: 'Накладные расходы', fields: [
+                        { id: 'rent', label: 'Аренда офиса', step: 1, min: 0, value: 5000, suffix: '₽' },
+                        { id: 'comm', label: 'Связь и интернет', step: 1, min: 0, value: 1000, suffix: '₽' },
+                        { id: 'software', label: 'ПО и лицензии', step: 1, min: 0, value: 2000, suffix: '₽' }
+                    ], hint: 'Накладные расходы суммируются' },
+                    { title: 'Дополнительные затраты', fields: [
+                        { id: 'travel', label: 'Транспорт / командировки', step: 1, min: 0, value: 1000, suffix: '₽' },
+                        { id: 'materials', label: 'Материалы для презентаций', step: 1, min: 0, value: 500, suffix: '₽' },
+                        { id: 'otherCons', label: 'Прочие расходы', step: 1, min: 0, value: 300, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f) {
+                    return (parseFloat(f.hours)||0)*(parseFloat(f.hourlyRateCons)||0) +
+                           (parseFloat(f.rent)||0)+(parseFloat(f.comm)||0)+(parseFloat(f.software)||0) +
+                           (parseFloat(f.travel)||0)+(parseFloat(f.materials)||0)+(parseFloat(f.otherCons)||0);
+                }
+            },
+            // 7. Дизайн
+            'design': {
+                label: 'Дизайн',
+                steps: [
+                    { title: 'Время дизайнера', fields: [
+                        { id: 'designHours', label: 'Часы работы', step: 0.5, min: 0, value: 8, suffix: 'ч' },
+                        { id: 'designRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 1500, suffix: '₽/ч' }
+                    ], hint: 'Стоимость труда = часы × ставка' },
+                    { title: 'Софт и лицензии', fields: [
+                        { id: 'designSoft', label: 'ПО', step: 1, min: 0, value: 3000, suffix: '₽' },
+                        { id: 'designFonts', label: 'Шрифты / изображения', step: 1, min: 0, value: 1000, suffix: '₽' }
+                    ], hint: 'Стоимость софта и ресурсов' },
+                    { title: 'Дополнительно', fields: [
+                        { id: 'designOther', label: 'Прочие', step: 1, min: 0, value: 500, suffix: '₽' }
+                    ], hint: 'Прочие расходы' }
+                ],
+                calculateCost: function(f) {
+                    return (parseFloat(f.designHours)||0)*(parseFloat(f.designRate)||0) +
+                           (parseFloat(f.designSoft)||0)+(parseFloat(f.designFonts)||0)+(parseFloat(f.designOther)||0);
+                }
+            },
+            // 8. Handmade
+            'handmade': {
+                label: 'Handmade',
+                steps: [
+                    { title: 'Материалы', fields: [
+                        { id: 'handMat', label: 'Материалы', step: 1, min: 0, value: 800, suffix: '₽' },
+                        { id: 'handTools', label: 'Инструменты', step: 1, min: 0, value: 200, suffix: '₽' }
+                    ], hint: 'Стоимость материалов и инструментов' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'handLaborTime', label: 'Время (часы)', step: 0.5, min: 0, value: 4, suffix: 'ч', mode: 'hourly' },
+                        { id: 'handLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 600, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'handPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 120, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'handPieceQty', label: 'Количество штук', step: 1, min: 1, value: 8, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Упаковка и прочее', fields: [
+                        { id: 'handPack', label: 'Упаковка', step: 1, min: 0, value: 150, suffix: '₽' },
+                        { id: 'handOther', label: 'Прочие', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Дополнительные расходы' }
+                ],
+                calculateCost: function(f, laborMode) {
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.handLaborTime)||0) * (parseFloat(f.handLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.handPiecePrice)||0) * (parseFloat(f.handPieceQty)||0);
+                    }
+                    return (parseFloat(f.handMat)||0)+(parseFloat(f.handTools)||0) +
+                           labor +
+                           (parseFloat(f.handPack)||0)+(parseFloat(f.handOther)||0);
+                }
+            },
+            // 9. Продажа товаров
+            'goods': {
+                label: 'Продажа товаров',
+                steps: [
+                    { title: 'Материалы', goods: true, fields: [
+                        { id: 'goodsMatPrice', label: 'Цена материала за кг', step: 0.01, min: 0, value: 300, suffix: '₽/кг' },
+                        { id: 'goodsWeight', label: 'Вес товара (кг)', step: 0.001, min: 0, value: 1.0, suffix: 'кг' }
+                    ], hint: 'Стоимость материалов = цена × вес (или цена за единицу)' },
+                    { title: 'Хранение', fields: [
+                        { id: 'goodsStoragePrice', label: 'Цена хранения за кг', step: 0.01, min: 0, value: 10, suffix: '₽/кг' }
+                    ], hint: 'Стоимость хранения = цена × вес (или цена за единицу)' },
+                    { title: 'Труд сотрудника', labor: true, fields: [
+                        { id: 'goodsLaborTime', label: 'Время (часы)', step: 0.1, min: 0, value: 1.0, suffix: 'ч', mode: 'hourly' },
+                        { id: 'goodsLaborRate', label: 'Ставка (₽/час)', step: 1, min: 0, value: 500, suffix: '₽/ч', mode: 'hourly' },
+                        { id: 'goodsPiecePrice', label: 'Цена за 1 шт (₽)', step: 1, min: 0, value: 50, suffix: '₽/шт', mode: 'piece' },
+                        { id: 'goodsPieceQty', label: 'Количество штук', step: 1, min: 1, value: 20, suffix: 'шт', mode: 'piece' }
+                    ], hint: 'Выберите режим оплаты труда' },
+                    { title: 'Дополнительные расходы', fields: [
+                        { id: 'goodsPack', label: 'Упаковка и логистика', step: 1, min: 0, value: 200, suffix: '₽' },
+                        { id: 'goodsOther', label: 'Прочие расходы', step: 1, min: 0, value: 100, suffix: '₽' }
+                    ], hint: 'Все дополнительные расходы суммируются' }
+                ],
+                calculateCost: function(f, goodsMode) {
+                    const weight = parseFloat(f.goodsWeight) || 0;
+                    let material, storage;
+                    if (goodsMode === 'unit') {
+                        material = parseFloat(f.goodsMatPrice) || 0;
+                        storage = parseFloat(f.goodsStoragePrice) || 0;
+                    } else {
+                        material = (parseFloat(f.goodsMatPrice)||0) * weight;
+                        storage = (parseFloat(f.goodsStoragePrice)||0) * weight;
+                    }
+                    // Труд – используем глобальный laborMode
+                    const laborMode = window._laborMode || 'hourly';
+                    let labor = 0;
+                    if (laborMode === 'hourly') {
+                        labor = (parseFloat(f.goodsLaborTime)||0) * (parseFloat(f.goodsLaborRate)||0);
+                    } else {
+                        labor = (parseFloat(f.goodsPiecePrice)||0) * (parseFloat(f.goodsPieceQty)||0);
+                    }
+                    const extra = (parseFloat(f.goodsPack)||0) + (parseFloat(f.goodsOther)||0);
+                    return material + storage + labor + extra;
+                }
+            },
+            // 10. Премиум-услуга
+            'premium': {
+                label: 'Премиум-услуга',
+                steps: [
+                    { title: 'Базовая стоимость', fields: [
+                        { id: 'premBase', label: 'Базовая цена', step: 1, min: 0, value: 10000, suffix: '₽' }
+                    ], hint: 'Исходная стоимость услуги' },
+                    { title: 'Дополнительные опции', fields: [
+                        { id: 'premExtra1', label: 'Опция 1', step: 1, min: 0, value: 2000, suffix: '₽' },
+                        { id: 'premExtra2', label: 'Опция 2', step: 1, min: 0, value: 1500, suffix: '₽' }
+                    ], hint: 'Стоимость дополнительных опций' },
+                    { title: 'Накладные расходы', fields: [
+                        { id: 'premOverhead', label: 'Организационные расходы', step: 1, min: 0, value: 3000, suffix: '₽' }
+                    ], hint: 'Накладные расходы' }
+                ],
+                calculateCost: function(f) {
+                    return (parseFloat(f.premBase)||0)+(parseFloat(f.premExtra1)||0)+(parseFloat(f.premExtra2)||0)+(parseFloat(f.premOverhead)||0);
+                }
+            },
+            // 11. Реклама (сайт)
+            'advertising': {
+                label: 'Реклама (сайт)',
+                steps: [
+                    { title: 'Разработка сайта / лендинга', fields: [
+                        { id: 'siteDev', label: 'Стоимость разработки', step: 1, min: 0, value: 15000, suffix: '₽' },
+                        { id: 'siteHosting', label: 'Хостинг и домен', step: 1, min: 0, value: 2000, suffix: '₽' }
+                    ], hint: 'Расходы на создание и поддержку сайта' },
+                    { title: 'Рекламный бюджет', fields: [
+                        { id: 'adBudget', label: 'Бюджет на рекламу', step: 1, min: 0, value: 10000, suffix: '₽' },
+                        { id: 'adSetup', label: 'Настройка рекламы', step: 1, min: 0, value: 3000, suffix: '₽' }
+                    ], hint: 'Затраты на рекламные кампании' },
+                    { title: 'Маркетинг и аналитика', fields: [
+                        { id: 'marketing', label: 'Маркетинговые услуги', step: 1, min: 0, value: 5000, suffix: '₽' },
+                        { id: 'analytics', label: 'Аналитика', step: 1, min: 0, value: 2000, suffix: '₽' }
+                    ], hint: 'Услуги маркетолога и аналитика' }
+                ],
+                calculateCost: function(f) {
+                    return (parseFloat(f.siteDev)||0)+(parseFloat(f.siteHosting)||0) +
+                           (parseFloat(f.adBudget)||0)+(parseFloat(f.adSetup)||0) +
+                           (parseFloat(f.marketing)||0)+(parseFloat(f.analytics)||0);
+                }
+            },
+            // 12. 3D-моделирование
+            '3dmodel': {
+                label: '3D-моделирование',
+                steps: [
+                    { title: 'Время моделирования', fields: [
+                        { id: 'modelHours', label: 'Часы работы', step: 0.5, min: 0, value: 10, suffix: 'ч' },
+                        { id: 'modelRate', label: 'Ставка 3D-художника (₽/час)', step: 1, min: 0, value: 800, suffix: '₽/ч' }
+                    ], hint: 'Стоимость труда = часы × ставка' },
+                    { title: 'Софт и лицензии', fields: [
+                        { id: 'modelSoft', label: 'ПО для моделирования', step: 1, min: 0, value: 5000, suffix: '₽' },
+                        { id: 'modelPlugins', label: 'Плагины и библиотеки', step: 1, min: 0, value: 2000, suffix: '₽' }
+                    ], hint: 'Расходы на программное обеспечение' },
+                    { title: 'Дополнительно', fields: [
+                        { id: 'modelRender', label: 'Рендеринг', step: 1, min: 0, value: 1000, suffix: '₽' },
+                        { id: 'modelOther', label: 'Прочие расходы', step: 1, min: 0, value: 500, suffix: '₽' }
+                    ], hint: 'Дополнительные затраты' }
+                ],
+                calculateCost: function(f) {
+                    return (parseFloat(f.modelHours)||0)*(parseFloat(f.modelRate)||0) +
+                           (parseFloat(f.modelSoft)||0)+(parseFloat(f.modelPlugins)||0) +
+                           (parseFloat(f.modelRender)||0)+(parseFloat(f.modelOther)||0);
+                }
+            }
+        };
+
+        // ===== Основной код =====
+        const serviceSelect = document.getElementById('serviceType');
+        const marketplaceSelect = document.getElementById('marketplace');
+        const commissionPercentInput = document.getElementById('commissionPercent');
+        const commissionModeSelect = document.getElementById('commissionMode');
+        const currencySelect = document.getElementById('currency');
+        const equipToggle = document.getElementById('equipToggle');
+        const equipCostInput = document.getElementById('equipCost');
+        const softToggle = document.getElementById('softToggle');
+        const softCostInput = document.getElementById('softCost');
+        const stepIndicator = document.getElementById('stepIndicator');
+        const stepsContainer = document.getElementById('stepsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const saveReceiptBtn = document.getElementById('saveReceiptBtn');
+        const receiptModal = document.getElementById('receiptModal');
+        const receiptBody = document.getElementById('receiptBody');
+        const closeReceiptBtn = document.getElementById('closeReceiptBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let currentStep = 0, totalSteps = 0, currentServiceKey = '3d_print';
+        let laborMode = 'hourly';
+        let goodsMode = 'kg';
+        window._laborMode = laborMode;
+
+        function getVal(id) { const el = document.getElementById(id); return el ? parseFloat(el.value) || 0 : 0; }
+        function getCommissionPercent() { return parseFloat(commissionPercentInput.value) || 0; }
+        function getCommissionMode() { return commissionModeSelect.value; }
+        function getCurrency() { return currencySelect.value; }
+        function getEquipCost() { return equipToggle.checked ? parseFloat(equipCostInput.value) || 0 : 0; }
+        function getSoftCost() { return softToggle.checked ? parseFloat(softCostInput.value) || 0 : 0; }
+        function getMarketplaceLabel() { return marketplaceSelect.options[marketplaceSelect.selectedIndex]?.text || 'Без комиссии'; }
+        function getServiceLabel() { return serviceConfigs[serviceSelect.value]?.label || serviceSelect.value; }
+
+        function saveState() {
+            const state = {
+                service: serviceSelect.value,
+                marketplace: marketplaceSelect.value,
+                commissionPercent: commissionPercentInput.value,
+                commissionMode: commissionModeSelect.value,
+                currency: currencySelect.value,
+                equipToggle: equipToggle.checked,
+                equipCost: equipCostInput.value,
+                softToggle: softToggle.checked,
+                softCost: softCostInput.value,
+                laborMode: laborMode,
+                goodsMode: goodsMode,
+                fields: {}
+            };
+            document.querySelectorAll('#stepsContainer input[type="number"]').forEach(inp => {
+                state.fields[inp.id] = inp.value;
+            });
+            // Сохраняем режимы из селектов (если они есть)
+            const laborSel = document.getElementById('laborMode');
+            if (laborSel) state.laborMode = laborSel.value;
+            const goodsSel = document.getElementById('goodsMode');
+            if (goodsSel) state.goodsMode = goodsSel.value;
+            localStorage.setItem('calcState', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('calcState');
+            if (!saved) return null;
+            try { return JSON.parse(saved); } catch { return null; }
+        }
+
+        function resetState() {
+            localStorage.removeItem('calcState');
+            serviceSelect.value = '3d_print';
+            marketplaceSelect.value = '0';
+            commissionPercentInput.value = '0';
+            commissionModeSelect.value = 'include';
+            currencySelect.value = '₽';
+            equipToggle.checked = false;
+            equipCostInput.value = '0';
+            softToggle.checked = false;
+            softCostInput.value = '0';
+            laborMode = 'hourly';
+            goodsMode = 'kg';
+            window._laborMode = laborMode;
+            buildSteps(serviceSelect.value);
+        }
+
+        // ===== Построение шагов =====
+        function buildSteps(serviceKey) {
+            const config = serviceConfigs[serviceKey];
+            if (!config || !config.steps) {
+                stepsContainer.innerHTML = '<p style="color:var(--text-muted);">Конфигурация не найдена</p>';
+                return;
+            }
+            currentServiceKey = serviceKey;
+            const steps = config.steps;
+            totalSteps = steps.length + 1;
+            stepsContainer.innerHTML = '';
+
+            steps.forEach((stepData, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step-content hidden';
+                stepDiv.dataset.step = index + 1;
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'step-title';
+                titleDiv.innerHTML = `<span class="step-num">${index + 1}</span> ${stepData.title}`;
+                stepDiv.appendChild(titleDiv);
+
+                // Если labour – добавляем toggle-группу
+                if (stepData.labor) {
+                    const modeGroup = document.createElement('div');
+                    modeGroup.className = 'form-group';
+                    const modeLabel = document.createElement('label');
+                    modeLabel.textContent = 'Режим оплаты труда';
+                    modeGroup.appendChild(modeLabel);
+
+                    const toggleGroup = document.createElement('div');
+                    toggleGroup.className = 'toggle-group';
+
+                    const hourlyBtn = document.createElement('button');
+                    hourlyBtn.type = 'button';
+                    hourlyBtn.className = 'toggle-btn' + (laborMode === 'hourly' ? ' active' : '');
+                    hourlyBtn.textContent = '⏱ Почасовая';
+                    hourlyBtn.dataset.mode = 'hourly';
+                    hourlyBtn.addEventListener('click', function() {
+                        laborMode = 'hourly';
+                        window._laborMode = laborMode;
+                        toggleGroup.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        toggleLaborFields('hourly');
+                        if (currentStep === totalSteps) updateFinalResult();
+                        saveState();
+                    });
+
+                    const pieceBtn = document.createElement('button');
+                    pieceBtn.type = 'button';
+                    pieceBtn.className = 'toggle-btn' + (laborMode === 'piece' ? ' active' : '');
+                    pieceBtn.textContent = '🧾 За штуку';
+                    pieceBtn.dataset.mode = 'piece';
+                    pieceBtn.addEventListener('click', function() {
+                        laborMode = 'piece';
+                        window._laborMode = laborMode;
+                        toggleGroup.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        toggleLaborFields('piece');
+                        if (currentStep === totalSteps) updateFinalResult();
+                        saveState();
+                    });
+
+                    toggleGroup.appendChild(hourlyBtn);
+                    toggleGroup.appendChild(pieceBtn);
+                    modeGroup.appendChild(toggleGroup);
+                    stepDiv.appendChild(modeGroup);
+                }
+
+                // Если goods – toggle для режима расчёта
+                if (stepData.goods) {
+                    const modeGroup = document.createElement('div');
+                    modeGroup.className = 'form-group';
+                    const modeLabel = document.createElement('label');
+                    modeLabel.textContent = 'Режим расчёта товаров';
+                    modeGroup.appendChild(modeLabel);
+
+                    const toggleGroup = document.createElement('div');
+                    toggleGroup.className = 'toggle-group';
+
+                    const kgBtn = document.createElement('button');
+                    kgBtn.type = 'button';
+                    kgBtn.className = 'toggle-btn' + (goodsMode === 'kg' ? ' active' : '');
+                    kgBtn.textContent = '⚖️ За кг';
+                    kgBtn.dataset.mode = 'kg';
+                    kgBtn.addEventListener('click', function() {
+                        goodsMode = 'kg';
+                        toggleGroup.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        updateGoodsLabels('kg');
+                        if (currentStep === totalSteps) updateFinalResult();
+                        saveState();
+                    });
+
+                    const unitBtn = document.createElement('button');
+                    unitBtn.type = 'button';
+                    unitBtn.className = 'toggle-btn' + (goodsMode === 'unit' ? ' active' : '');
+                    unitBtn.textContent = '📦 За единицу';
+                    unitBtn.dataset.mode = 'unit';
+                    unitBtn.addEventListener('click', function() {
+                        goodsMode = 'unit';
+                        toggleGroup.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        updateGoodsLabels('unit');
+                        if (currentStep === totalSteps) updateFinalResult();
+                        saveState();
+                    });
+
+                    toggleGroup.appendChild(kgBtn);
+                    toggleGroup.appendChild(unitBtn);
+                    modeGroup.appendChild(toggleGroup);
+                    stepDiv.appendChild(modeGroup);
+                }
+
+                // Поля
+                stepData.fields.forEach(field => {
+                    const group = document.createElement('div');
+                    group.className = 'form-group';
+                    if (field.mode) {
+                        group.dataset.laborMode = field.mode;
+                    }
+                    const label = document.createElement('label');
+                    label.setAttribute('for', field.id);
+                    label.textContent = field.label;
+                    group.appendChild(label);
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'input-wrap';
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = field.id;
+                    input.step = field.step || 'any';
+                    input.min = field.min || 0;
+                    input.value = field.value || '';
+                    wrap.appendChild(input);
+                    if (field.suffix) {
+                        const suff = document.createElement('span');
+                        suff.className = 'suffix';
+                        suff.textContent = field.suffix;
+                        wrap.appendChild(suff);
+                    }
+                    group.appendChild(wrap);
+                    stepDiv.appendChild(group);
+                });
+
+                if (stepData.hint) {
+                    const hint = document.createElement('div');
+                    hint.className = 'hint';
+                    hint.textContent = stepData.hint;
+                    stepDiv.appendChild(hint);
+                }
+                stepsContainer.appendChild(stepDiv);
+            });
+
+            // Итоговый шаг
+            const finalStep = document.createElement('div');
+            finalStep.className = 'step-content hidden';
+            finalStep.dataset.step = totalSteps;
+            finalStep.innerHTML = `
+                <div class="step-title"><span class="step-num">${totalSteps}</span> Итоговая цена продажи</div>
+                <div class="result-box" id="finalResultBox">
+                    <div class="commission-line"><span>Себестоимость (без доп. затрат)</span><span id="finalCost" style="font-weight:600;">0 ₽</span></div>
+                    <div class="commission-line"><span>Оборудование и ПО</span><span id="finalEquip" style="font-weight:600;">0 ₽</span></div>
+                    <div class="commission-line"><span>Софт и лицензии</span><span id="finalSoft" style="font-weight:600;">0 ₽</span></div>
+                    <div class="commission-line"><span>Комиссия (%)</span><span id="finalCommissionPercent" style="font-weight:600;">0%</span></div>
+                    <div class="commission-line"><span>Сумма комиссии</span><span id="finalCommissionAmount" style="font-weight:600;">0 ₽</span></div>
+                    <div class="commission-line" style="border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 6px;">
+                        <span style="font-weight:600;">Итоговая цена</span>
+                        <span id="finalTotalPrice" style="font-weight:700; color:var(--accent); font-size:1.2em;">0 ₽</span>
+                    </div>
+                    <div id="paybackRow" class="commission-line" style="border-bottom: none; font-size:13px; color:var(--text-muted);">
+                        <span>Окупаемость оборудования и софта:</span>
+                        <span id="paybackValue">—</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:8px; text-align:center;">
+                        Режим: <span id="finalModeDisplay">Включить в цену</span>
+                    </div>
+                </div>
+                <div class="hint" style="text-align:center;">Цена продажи формируется с учётом комиссии, софта, лицензий и оборудования.</div>
+            `;
+            stepsContainer.appendChild(finalStep);
+
+            // Применяем текущие режимы
+            setTimeout(() => {
+                // Активные кнопки для труда
+                document.querySelectorAll('.toggle-group .toggle-btn[data-mode]').forEach(btn => {
+                    if (btn.dataset.mode === laborMode) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                // Для товаров
+                document.querySelectorAll('.toggle-group .toggle-btn[data-mode="kg"], .toggle-group .toggle-btn[data-mode="unit"]').forEach(btn => {
+                    if (btn.dataset.mode === goodsMode) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                toggleLaborFields(laborMode);
+                if (serviceKey === 'goods') {
+                    updateGoodsLabels(goodsMode);
+                }
+                updateCurrencySuffixes();
+                // Загружаем сохранённые значения
+                const saved = loadState();
+                if (saved && saved.fields) {
+                    Object.keys(saved.fields).forEach(id => {
+                        const inp = document.getElementById(id);
+                        if (inp) inp.value = saved.fields[id];
+                    });
+                }
+                if (currentStep === totalSteps) updateFinalResult();
+            }, 50);
+
+            updateIndicator();
+            goToStep(1);
+
+            // Слушатели полей
+            document.querySelectorAll('#stepsContainer input[type="number"]').forEach(inp => {
+                inp.addEventListener('input', function() {
+                    if (currentStep === totalSteps) updateFinalResult();
+                    saveState();
+                });
+            });
+            // Верхние параметры
+            commissionPercentInput.addEventListener('input', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            commissionModeSelect.addEventListener('change', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            currencySelect.addEventListener('change', () => { updateCurrencySuffixes(); if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            equipToggle.addEventListener('change', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            equipCostInput.addEventListener('input', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            softToggle.addEventListener('change', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            softCostInput.addEventListener('input', () => { if (currentStep === totalSteps) updateFinalResult(); saveState(); });
+            marketplaceSelect.addEventListener('change', function() {
+                if (this.value !== 'custom') commissionPercentInput.value = this.value;
+                if (currentStep === totalSteps) updateFinalResult();
+                saveState();
+            });
+        }
+
+        function updateCurrencySuffixes() {
+            const currency = getCurrency();
+            document.querySelectorAll('.input-wrap .suffix').forEach(el => {
+                const text = el.textContent;
+                if (text.includes('₽') || text.includes('$') || text.includes('€')) {
+                    const parts = text.split(' ');
+                    if (parts.length > 1) {
+                        el.textContent = parts.slice(0, -1).join(' ') + ' ' + currency;
+                    } else {
+                        el.textContent = currency;
+                    }
+                }
+            });
+            document.getElementById('equipCurrency').textContent = currency;
+            document.getElementById('softCurrency').textContent = currency;
+        }
+
+        function toggleLaborFields(mode) {
+            document.querySelectorAll('[data-labor-mode]').forEach(el => {
+                el.style.display = (el.dataset.laborMode === mode) ? 'block' : 'none';
+            });
+        }
+
+        function updateGoodsLabels(mode) {
+            const matLabel = document.querySelector('label[for="goodsMatPrice"]');
+            const storLabel = document.querySelector('label[for="goodsStoragePrice"]');
+            const weightGroup = document.getElementById('goodsWeight')?.closest('.form-group');
+            if (matLabel) matLabel.textContent = mode === 'kg' ? 'Цена материала за кг' : 'Цена материала за единицу';
+            if (storLabel) storLabel.textContent = mode === 'kg' ? 'Цена хранения за кг' : 'Цена хранения за единицу';
+            if (weightGroup) weightGroup.style.display = mode === 'kg' ? 'block' : 'none';
+            const hints = document.querySelectorAll('.step-content .hint');
+            if (hints[0]) hints[0].textContent = mode === 'kg' ? 'Стоимость материалов = цена за кг × вес' : 'Стоимость материалов = цена за единицу';
+            if (hints[1]) hints[1].textContent = mode === 'kg' ? 'Стоимость хранения = цена за кг × вес' : 'Стоимость хранения = цена за единицу';
+        }
+
+        function updateIndicator() {
+            stepIndicator.innerHTML = '';
+            for (let i = 1; i <= totalSteps; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'step-dot';
+                if (i === currentStep) dot.classList.add('active');
+                else if (i < currentStep) dot.classList.add('done');
+                stepIndicator.appendChild(dot);
+            }
+        }
+
+        function goToStep(step) {
+            if (step < 1 || step > totalSteps) return;
+            currentStep = step;
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+                if (parseInt(el.dataset.step) === step) el.classList.remove('hidden');
+            });
+            updateIndicator();
+            prevBtn.disabled = (step === 1);
+            nextBtn.textContent = (step === totalSteps) ? 'Готово' : 'Далее';
+            if (step === totalSteps) {
+                saveReceiptBtn.classList.remove('hidden');
+                updateFinalResult();
+            } else {
+                saveReceiptBtn.classList.add('hidden');
+            }
+        }
+
+        function calculateCostForService() {
+            const config = serviceConfigs[currentServiceKey];
+            if (!config || typeof config.calculateCost !== 'function') return 0;
+            const fields = {};
+            document.querySelectorAll('#stepsContainer input[type="number"]').forEach(inp => {
+                fields[inp.id] = inp.value;
+            });
+            if (currentServiceKey === 'goods') {
+                return config.calculateCost(fields, goodsMode);
+            }
+            if (config.calculateCost.length === 2) {
+                return config.calculateCost(fields, laborMode);
+            } else {
+                return config.calculateCost(fields);
+            }
+        }
+
+        function updateFinalResult() {
+            const cost = calculateCostForService();
+            const equip = getEquipCost();
+            const soft = getSoftCost();
+            const totalCost = cost + equip + soft;
+            const pct = getCommissionPercent();
+            const mode = getCommissionMode();
+            const currency = getCurrency();
+            let commissionAmount, finalPrice;
+            if (pct === 0) {
+                commissionAmount = 0;
+                finalPrice = totalCost;
+            } else if (mode === 'include') {
+                finalPrice = totalCost / (1 - pct / 100);
+                commissionAmount = finalPrice - totalCost;
+            } else {
+                commissionAmount = totalCost * (pct / 100);
+                finalPrice = totalCost + commissionAmount;
+            }
+            finalPrice = Math.round(finalPrice * 100) / 100;
+            commissionAmount = Math.round(commissionAmount * 100) / 100;
+
+            document.getElementById('finalCost').textContent = cost.toFixed(2) + ' ' + currency;
+            document.getElementById('finalEquip').textContent = equip.toFixed(2) + ' ' + currency;
+            document.getElementById('finalSoft').textContent = soft.toFixed(2) + ' ' + currency;
+            document.getElementById('finalCommissionPercent').textContent = pct.toFixed(1) + '%';
+            document.getElementById('finalCommissionAmount').textContent = commissionAmount.toFixed(2) + ' ' + currency;
+            document.getElementById('finalTotalPrice').textContent = finalPrice.toFixed(2) + ' ' + currency;
+            document.getElementById('finalModeDisplay').textContent = (mode === 'include') ? 'Включить в цену' : 'Добавить сверху';
+
+            const paybackRow = document.getElementById('paybackRow');
+            const paybackValue = document.getElementById('paybackValue');
+            const totalInvest = equip + soft;
+            if (totalInvest > 0 && cost > 0) {
+                const payback = totalInvest / cost;
+                paybackValue.textContent = Math.ceil(payback) + ' заказов';
+                paybackRow.style.display = 'flex';
+            } else if (totalInvest > 0 && cost === 0) {
+                paybackValue.textContent = '∞ (себестоимость = 0)';
+                paybackRow.style.display = 'flex';
+            } else {
+                paybackRow.style.display = 'none';
+            }
+        }
+
+        function generateReceipt() {
+            const serviceLabel = getServiceLabel();
+            const marketplaceLabel = getMarketplaceLabel();
+            const pct = getCommissionPercent();
+            const mode = getCommissionMode();
+            const modeText = (mode === 'include') ? 'Включить в цену' : 'Добавить сверху';
+            const currency = getCurrency();
+            const equip = getEquipCost();
+            const soft = getSoftCost();
+            const cost = calculateCostForService();
+            const totalCost = cost + equip + soft;
+            const commissionAmount = (pct === 0) ? 0 : (mode === 'include' ? totalCost / (1 - pct/100) - totalCost : totalCost * pct/100);
+            const finalPrice = (pct === 0) ? totalCost : (mode === 'include' ? totalCost / (1 - pct/100) : totalCost + totalCost * pct/100);
+
+            let html = `<div style="margin-bottom:12px;">
+                <div class="receipt-item"><span class="label">Услуга:</span><span class="value">${serviceLabel}</span></div>
+                <div class="receipt-item"><span class="label">Площадка:</span><span class="value">${marketplaceLabel}</span></div>
+                <div class="receipt-item"><span class="label">Комиссия:</span><span class="value">${pct.toFixed(1)}%</span></div>
+                <div class="receipt-item"><span class="label">Режим:</span><span class="value">${modeText}</span></div>
+                <div class="receipt-item"><span class="label">Валюта:</span><span class="value">${currency}</span></div>
+                <div class="receipt-item"><span class="label">Оборудование и ПО:</span><span class="value">${equip.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label">Софт и лицензии:</span><span class="value">${soft.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label">Дата:</span><span class="value">${new Date().toLocaleString()}</span></div>
+                ${currentServiceKey === 'goods' ? `<div class="receipt-item"><span class="label">Режим товаров:</span><span class="value">${goodsMode === 'kg' ? 'Цена за кг' : 'Цена за единицу'}</span></div>` : ''}
+            </div>`;
+
+            const config = serviceConfigs[currentServiceKey];
+            if (config && config.steps) {
+                let stepIndex = 1;
+                for (let si = 0; si < config.steps.length; si++) {
+                    const step = config.steps[si];
+                    html += `<div class="receipt-section"><h3>Шаг ${stepIndex}: ${step.title}</h3>`;
+                    let stepSum = 0;
+                    step.fields.forEach(field => {
+                        const input = document.getElementById(field.id);
+                        const val = input ? parseFloat(input.value) || 0 : 0;
+                        stepSum += val;
+                        const suffix = field.suffix ? field.suffix.replace(/[₽$€]/, currency) : '';
+                        html += `<div class="receipt-item"><span class="label">${field.label}</span><span class="value">${val.toFixed(2)} ${suffix}</span></div>`;
+                    });
+                    html += `<div class="receipt-item" style="border-top:1px solid var(--border-color); margin-top:4px; padding-top:4px;"><span class="label" style="font-weight:600;">Итого по шагу:</span><span class="value" style="font-weight:600;">${stepSum.toFixed(2)} ${currency}</span></div>`;
+                    html += `</div>`;
+                    stepIndex++;
+                }
+            }
+
+            html += `<div class="receipt-section" style="background:var(--bg-settings);">
+                <div class="receipt-item"><span class="label" style="font-weight:600;">Себестоимость (без доп. затрат)</span><span class="value" style="font-weight:600;">${cost.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label" style="font-weight:600;">Оборудование и ПО</span><span class="value" style="font-weight:600;">${equip.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label" style="font-weight:600;">Софт и лицензии</span><span class="value" style="font-weight:600;">${soft.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label" style="font-weight:600;">Итого себестоимость</span><span class="value" style="font-weight:600;">${totalCost.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-item"><span class="label">Комиссия (${pct.toFixed(1)}%)</span><span class="value">${commissionAmount.toFixed(2)} ${currency}</span></div>
+                <div class="receipt-total"><span>Итоговая цена продажи</span><span class="big">${finalPrice.toFixed(2)} ${currency}</span></div>
+                ${(equip + soft) > 0 && cost > 0 ? `<div style="margin-top:8px; font-size:13px; border-top:1px solid var(--border-color); padding-top:8px; display:flex; justify-content:space-between;"><span>Окупаемость оборудования и софта:</span><span>${Math.ceil((equip + soft) / cost)} заказов</span></div>` : ''}
+            </div>`;
+            receiptBody.innerHTML = html;
+        }
+
+        function showReceipt() { generateReceipt(); receiptModal.classList.remove('hidden'); }
+        function closeReceipt() { receiptModal.classList.add('hidden'); }
+
+        // Тёмная тема
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', theme);
+        }
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            setTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        // Обработчики
+        prevBtn.addEventListener('click', () => { if (currentStep > 1) goToStep(currentStep - 1); });
+        nextBtn.addEventListener('click', () => {
+            if (currentStep === totalSteps) {
+                goToStep(1);
+                document.querySelector('.container').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            if (currentStep < totalSteps) goToStep(currentStep + 1);
+        });
+
+        serviceSelect.addEventListener('change', function() {
+            laborMode = 'hourly';
+            goodsMode = 'kg';
+            window._laborMode = laborMode;
+            buildSteps(this.value);
+            saveState();
+        });
+
+        marketplaceSelect.addEventListener('change', function() {
+            if (this.value !== 'custom') commissionPercentInput.value = this.value;
+            if (currentStep === totalSteps) updateFinalResult();
+            saveState();
+        });
+
+        resetBtn.addEventListener('click', function() {
+            if (confirm('Сбросить все настройки и поля?')) {
+                resetState();
+            }
+        });
+
+        saveReceiptBtn.addEventListener('click', showReceipt);
+        closeReceiptBtn.addEventListener('click', closeReceipt);
+        receiptModal.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeReceipt(); });
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Инициализация
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+
+        const savedState = loadState();
+        if (savedState) {
+            serviceSelect.value = savedState.service || '3d_print';
+            marketplaceSelect.value = savedState.marketplace || '0';
+            commissionPercentInput.value = savedState.commissionPercent || '0';
+            commissionModeSelect.value = savedState.commissionMode || 'include';
+            currencySelect.value = savedState.currency || '₽';
+            equipToggle.checked = savedState.equipToggle || false;
+            equipCostInput.value = savedState.equipCost || '0';
+            softToggle.checked = savedState.softToggle || false;
+            softCostInput.value = savedState.softCost || '0';
+            laborMode = savedState.laborMode || 'hourly';
+            goodsMode = savedState.goodsMode || 'kg';
+            window._laborMode = laborMode;
+        }
+
+        buildSteps(serviceSelect.value);
+        console.log('Калькулятор готов, все направления работают!');
+    })();
+</script>
+</body>
+</html>
